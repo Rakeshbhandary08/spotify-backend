@@ -1,10 +1,11 @@
 
 const jwt = require("jsonwebtoken");
 const userModel=require("../models/user.model")
-
+const bcrypt=require("bcrypt")
 
 
 async function registerUser(req,res){
+
      const {username,email,password,role}=req.body; //object destructure
 
      const isUserAlreadyExists=await userModel.findOne({
@@ -15,13 +16,15 @@ async function registerUser(req,res){
      })
 
      if(isUserAlreadyExists){
-        return res.status(400).json({message:"User already exists"})
+        return res.status(202).json({message:"User already exists"})
      }
+
+     const hash=await bcrypt.hash(password,10)
 
      const user=await userModel.create({
         username,
         email,
-        password,
+        password:hash,
         role
      })
 
@@ -29,14 +32,38 @@ async function registerUser(req,res){
 
      res.cookie('Token',token)
 
-     res.statue(201).json({
+     res.status(201).json({
         message:"User registerd successfully",
         user:{
-            id:user._id,
-            username:user.username,
-            email:user.email,
-            role:user.role
-        }
+            iddd:user._id,
+            usernameee:user.username,
+            emailll:user.email,
+            roleee:user.role
+        },
+        
+        
      })
+}
+
+async function loginUser(req,res){
+    const {username,email,password}=req.body;
+
+    const user=await userModel.findOne({
+        $or:[
+            {username},{email}
+        ]
+    })
+
+    if(!user){
+        return res.status(401).json({message:"Invalid Credentials"})
+    }
+}
+
+module.exports = {
+    authController: {
+        registerUser,
+         loginUser,
+        // logoutUser
+    }
 }
 
